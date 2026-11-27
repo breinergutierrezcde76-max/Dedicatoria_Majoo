@@ -183,7 +183,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
     <span class="tap">Toca para abrir</span>
   </button>
   <div id="vc"></div>
-  <p class="foot"><a href="./">Crea tu propia dedicatoria</a></p>
+  <p class="foot"><a href="crear.html">Crea tu propia dedicatoria</a></p>
 </section>
 
 <script>
@@ -366,7 +366,7 @@ function editor() {
     if (d.sp) d.sp = spUrl(d.sp);
     showErr('');
     const o = {}; Object.entries(d).forEach(([k, v]) => { if (v !== '' && v !== 0) o[k] = v; });
-    const url = location.origin + location.pathname + '?c=' + enc(o);
+    const url = location.origin + location.pathname.replace(/crear\.html$/, '') + '?c=' + enc(o);
     $('#link').value = url; $('#open').href = url; $('#out').hidden = false;
   });
   $('#copy').addEventListener('click', async () => {
@@ -391,7 +391,9 @@ document.addEventListener('click', e => { const f = e.target.closest('.polaroid'
 document.addEventListener('keydown', e => { const f = e.target.closest && e.target.closest('.polaroid'); if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLb(f); } });
 
 /* inicio */
-const c = new URLSearchParams(location.search).get('c');
+const DEFAULT_C = 'eyJ2IjoiZTVkMnFIc1VIa2MiLCJzcCI6Imh0dHBzOi8vb3Blbi5zcG90aWZ5LmNvbS9pbnRsLWVzL3RyYWNrLzJCYUJ3Y2xscURNa29EOTE4NHhPeFA_c2k9NzM3YWFlM2Y1NWQ1NGJmMCIsInQiOiJSZWN1ZXJkYSIsImEiOiJNYXJjYSBNUCIsImUiOjUyLCJsIjoxLCJ0byI6IlF1aWVybyBzZXIgdG9kbyBsbyBxdWUgYWxnw7puIGRpYSBxdWlzaXN0ZSBzZXIgZGUgbWkiLCJtIjoiQXVucXVlIG1pcyBwYWxhYnJhcyBubyBzZWFuIHN1ZmljaWVudGUgcGFyYSBleHByZXNhciBsYSBtYWdpbml0dWQgZGUgY29zYXMgcXVlIHNpZW50byBwb3IgdGksIHNlIHF1ZSBjb250aWdvIHRvZG8gZXMgZGlmZXJlbnRlIHBvcnF1ZSBlbiBlbCBwb2NvIHRpZW1wbyBlbiBlbCBxdWUgdGUgaGUgY29ub2NpZG8gaGUgcGFzYWRvIG1vbWVudG9zIG11eSBsaW5kb3MgY29udGlnbywgbW9tZW50b3MgcXVlIGFwcmVjaW8geSBxdWUgbWUgaGFuIGRlbW9zdHJhZG8gbG8gbXVjaG8gcXVlIHZhbGVzIHBhcmEgbWkgeSBzZSBxdWUgZXN0byBxdWUgc2llbnRvIGVzIGRpc3RpbnRvIHBvcnF1ZSBubyB0dXZlIHF1ZSB0b2NhcnRlLCBuaSBiZXNhcnRlIHBhcmEgc2FiZXIgcXVlIG1lIGhhYmlhIGVuYW1vcmFkbyBkZSB0aS4gU29sbyBiYXN0YSBjb24gY29uIHZlciB0dXMgb2pvcyB5IGFjYXJpY2lhciB0dXMgbWFub3MgcGFyYSBlbnRlbmRlciBxdWUgY2FkYSBsYXRpZG8gZGUgbWkgY29yYXpvbiBwYWxwaXRhIHNvbG8gcG9yIHRpLlxuXG5NYXJpYSBqb3PDqSwgdGUgZGVkaWNvIGVzdGEgY2FuY2lvbiBwb3JxdWUgZXJlcyBsYSB1bmljYSBtdWplciBhIGxhIHF1ZSBoZSBxdWVyaWRvIGNvbiB0b2RvIG1pIGNvcmF6w7NuIGRlc3B1ZXMgZGUgbWkgbWFtw6EgeSBkZSBtaSBhYnVlbGl0YSwgZXJlcyBsbyBtZWpvciBxdWUgbWUgaGEgcGFzYWRvIGVuIHRvZG8gZXN0ZSB0aWVtcG8sIGVzIHVuIHN1ZcOxbyBoZWNobyByZWFsaWRhZCBwYXJhIG1pIHBvZGVyIHRlbmVydGUgeSBjb25vY2VydGUsIHBvciBlc28gZXN0YSBjYW5jaW9uIGVzIHR1eWEgeSBxdWllcm8gcXVlIHNlYW1vcyBwYXJ0ZSBkZSBlbGxhLiAoeSBubyB0ZSBsYSBlc3RveSBkZWRpY2FuZG8gcG9yIG5vdGFzcyBqYWphamFqYWopIiwiZnIiOiJCcmVpbmVyIiwicCI6Imh0dHBzOi8vaS5wb3N0aW1nLmNjLzNOSG0wTXhYL1R1LXktWW8uanBnIiwicGMiOiJOdWVzdHJhIHByaW1lcmEgZmVjaGEgZXNwZWNpYWwiLCJ0aCI6InJvc2EifQ';
+const c = new URLSearchParams(location.search).get('c') || DEFAULT_C;
+if (!new URLSearchParams(location.search).get('c') && DEFAULT_C) { const ft = document.querySelector('.foot'); if (ft) ft.remove(); }
 let data = null;
 if (c) { try { data = dec(c); } catch (_) {} }
 if (data) viewer(data); else editor();

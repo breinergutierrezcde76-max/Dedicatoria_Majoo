@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Dedicatorias con canción</title>
+<meta property="og:title" content="Tienes una dedicatoria 💌">
+<meta property="og:description" content="Alguien te dedicó una canción. Ábrela.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   tierno y juguetón: un regalo, no un formulario
+   IDEA    un sobre sellado que se abre y deja ver una tarjeta con un mini tocadiscos
+   PICTURE la tarjeta: disco girando con la portada, mensaje escrito a mano
+   COLOUR  un color de tema inunda la página, tarjeta clara, un acento fuerte
+   TYPE    Caveat para el mensaje, Outfit para todo lo demás
+   LAYOUT  editor: formulario a la izquierda, tarjeta en vivo a la derecha; en celular se apila */
+:root{--bg:#ffd6e0;--card:#fff;--ink:#3a1020;--acc:#e83e6c;--soft:#fff3f6}
+[data-t=lavanda]{--bg:#dcd0ff;--ink:#1f1640;--acc:#6b4ce6;--soft:#f4f0ff}
+[data-t=noche]{--bg:#141a33;--card:#1f2747;--ink:#f3f0ff;--acc:#ff9fb9;--soft:#2a3358}
+[data-t=menta]{--bg:#c6efdf;--ink:#0b2e25;--acc:#0f8a6a;--soft:#eefaf5}
+[data-t=sol]{--bg:#ffe08a;--ink:#3b2108;--acc:#d9481e;--soft:#fff7dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip;transition:background .4s;min-height:100vh}
+[hidden]{display:none!important}
+.top{max-width:1180px;margin:auto;padding:clamp(28px,5vw,56px) max(5vw,16px) 18px}
+.top h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;max-width:60ch;opacity:.8}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;max-width:1180px;margin:auto;padding:0 max(5vw,16px) 60px}
+.panel{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+fieldset{border:0;padding:0;margin:0 0 28px}
+legend{font-size:20px;font-weight:800;margin-bottom:12px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px;margin-bottom:14px}
+input,textarea{font:16px Outfit,system-ui,sans-serif;padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px;background:var(--soft);color:var(--ink);width:100%}
+textarea{resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row>label{flex:1 1 180px}
+.cut{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cut>div{display:grid;gap:8px;background:var(--soft);padding:12px;border-radius:14px}
+.cut label{margin:0}
+.cut input{background:var(--card);font-size:20px;font-weight:600;text-align:center}
+.hint{font-size:14px;opacity:.75;margin:10px 0}
+.err{color:#c0182c;font-weight:600;font-size:14px;margin:8px 0}
+[data-t=noche] .err{color:#ff8a8a}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:600 16px Outfit,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+[data-t=noche] .btn{color:#1a1430}
+.btn.soft{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink)}
+.btn.big{width:100%;font-size:18px;min-height:56px}
+.chk{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.vid{margin-bottom:14px}
+#yt-holder{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#yt-holder iframe{width:100%;height:100%;display:block;border:0}
+.themes{display:flex;flex-wrap:wrap;gap:10px}
+.sw{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 6px;border-radius:999px;border:2px solid transparent;background:var(--soft);color:var(--ink);font:600 15px Outfit,sans-serif;cursor:pointer}
+.sw i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.sw[aria-pressed=true]{border-color:var(--acc)}
+#out{margin-top:18px;padding:16px;border-radius:16px;background:var(--soft)}
+.preview{position:sticky;top:20px;align-self:start}
+.lbl{font-weight:600;font-size:14px;opacity:.7;margin:0 0 10px}
+
+/* tarjeta */
+.card{position:relative;background:var(--card);border-radius:24px;padding:clamp(20px,4vw,32px);box-shadow:0 24px 60px rgba(0,0,0,.16);max-width:480px;margin:auto;overflow:hidden}
+.player{display:flex;align-items:center;gap:14px;background:var(--soft);padding:12px;border-radius:18px}
+.disc{width:84px;height:84px;border-radius:50%;flex:none;position:relative;overflow:hidden;background:repeating-radial-gradient(circle,#1b1b1b 0 2px,#2b2b2b 2px 4px);box-shadow:0 8px 18px rgba(0,0,0,.3);animation:spin 3.2s linear infinite paused}
+.disc img{position:absolute;inset:14%;width:72%;height:72%;object-fit:cover;border-radius:50%;transform:scale(1.25)}
+.disc::after{content:"";position:absolute;inset:44%;border-radius:50%;background:var(--soft);box-shadow:0 0 0 3px rgba(0,0,0,.45)}
+.playing .disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(1turn)}}
+.meta{flex:1;display:grid;gap:2px}
+.meta b{font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta span{font-size:14px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:5px;border-radius:9px;background:color-mix(in srgb,var(--ink) 15%,transparent);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .2s linear}
+.pp{width:52px;height:52px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:20px;cursor:pointer;flex:none}
+[data-t=noche] .pp{color:#1a1430}
+.to{font-weight:600;color:var(--acc);margin:22px 0 4px;font-size:17px}
+.msg{font:500 27px/1.3 Caveat,cursive;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+.polaroid{display:block;width:min(84%,340px);margin:34px auto 8px;background:#fff;padding:12px 12px 10px;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.12),0 18px 34px rgba(0,0,0,.22);transform:rotate(-3deg);position:relative;cursor:zoom-in;transition:transform .3s}
+.polaroid:hover,.polaroid:focus-visible{transform:rotate(-1deg) scale(1.02)}
+.polaroid::before{content:"";position:absolute;top:-14px;left:50%;width:96px;height:28px;translate:-50% 0;rotate:5deg;background:color-mix(in srgb,var(--acc) 30%,rgba(255,255,255,.55));box-shadow:0 1px 3px rgba(0,0,0,.12);backdrop-filter:blur(1px)}
+.polaroid img{display:block;width:100%;max-height:440px;object-fit:cover;background:#e9e6e1}
+.polaroid figcaption{font:700 25px/1.15 Caveat,cursive;color:#2a2a2a;text-align:center;min-height:34px;padding:10px 4px 4px;overflow-wrap:anywhere}
+.develop .polaroid img{filter:brightness(1.9) saturate(0) blur(4px);opacity:.55}
+.developed .polaroid img{filter:none;opacity:1;transition:filter 5s ease 1s,opacity 5s ease 1s}
+.lb{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:20px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:88vh;border:10px solid #fff;border-bottom-width:44px;border-radius:3px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+@media(prefers-reduced-motion:reduce){.develop .polaroid img{filter:none;opacity:1}.polaroid{transition:none}}
+.fr{font:700 26px Caveat,cursive;text-align:right;margin:16px 0 0}
+.spbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-top:22px;padding:10px 18px;border-radius:999px;background:#1DB954;color:#0b1f12;font-weight:600;text-decoration:none;transition:transform .15s}
+.spbtn:hover{transform:translateY(-1px)}
+.card .ythold{margin-top:14px}
+.ghost{position:absolute!important;left:0;top:0;width:200px;height:113px!important;opacity:.01;pointer-events:none;margin:0!important}
+.note{text-align:center;font-size:14px;margin:12px 0 0;opacity:.8}
+
+/* vista de quien recibe */
+#viewer{min-height:100vh;display:grid;align-content:center;padding:32px 16px}
+.foot{text-align:center;margin-top:26px;font-size:14px}
+.foot a{color:var(--ink);opacity:.75}
+.env{position:fixed;inset:0;z-index:5;border:0;background:var(--bg);display:grid;place-items:center;align-content:center;gap:22px;cursor:pointer;font:inherit;color:var(--ink);transition:opacity .7s .5s,visibility 0s 1.2s}
+.box{width:min(340px,82vw);aspect-ratio:1.55;background:var(--card);border-radius:14px;position:relative;box-shadow:0 26px 60px rgba(0,0,0,.2);perspective:800px}
+.box::before{content:"";position:absolute;inset:0;border-radius:14px;background:color-mix(in srgb,var(--acc) 22%,var(--card));clip-path:polygon(0 100%,50% 45%,100% 100%)}
+.flap{position:absolute;left:0;right:0;top:0;height:62%;background:var(--acc);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s;border-radius:14px 14px 0 0}
+.seal{position:absolute;left:50%;top:62%;translate:-50% -50%;width:54px;height:54px;border-radius:50%;background:var(--card);color:var(--acc);display:grid;place-items:center;font-size:26px;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:opacity .3s}
+.envto{font:700 clamp(30px,6vw,40px) Caveat,cursive;text-align:center;padding:0 16px}
+.tap{font-weight:600;opacity:.7;font-size:15px}
+.env.open .flap{transform:rotateX(180deg)}
+.env.open .seal{opacity:0}
+.env.open{opacity:0;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.disc{animation:none}.env,.flap{transition:none}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.preview{position:static}}
+@media(max-width:480px){.cut{grid-template-columns:1fr}.msg{font-size:25px}.disc{width:68px;height:68px}}
+</style>
+</head>
+<body data-t="rosa">
+
+<section id="editor">
+  <header class="top">
+    <h1>Dedica una canción, justo la parte que quieres</h1>
+    <p>Escribe tu mensaje, pega el link de la canción en YouTube y marca el segundo exacto donde empieza y termina tu fragmento.</p>
+  </header>
+  <div class="grid">
+    <form id="f" class="panel" novalidate>
+      <fieldset>
+        <legend>1. La canción</legend>
+        <label>Link de YouTube<input id="url" placeholder="https://youtu.be/…" autocomplete="off"></label>
+        <div class="vid"><div id="yt-holder"><div id="yt"></div></div>
+          <p class="hint" id="vhint">Pega un link para cargar el video.</p></div>
+        <div class="row">
+          <label>Nombre de la canción<input id="t" placeholder="Ej: Ojitos lindos"></label>
+          <label>Artista<input id="a" placeholder="Ej: Bad Bunny"></label>
+        </div>
+        <label>Link de Spotify (opcional, para escucharla completa)<input id="sp" placeholder="https://open.spotify.com/track/…" autocomplete="off"></label>
+        <div class="cut">
+          <div><label>Empieza en<input id="s" value="0:00" inputmode="decimal"></label>
+            <button type="button" class="btn soft" id="ms">Marcar aquí</button></div>
+          <div><label>Termina en<input id="e" placeholder="hasta el final" inputmode="decimal"></label>
+            <button type="button" class="btn soft" id="me">Marcar aquí</button></div>
+        </div>
+        <p class="hint">Dale play al video, pausa donde quieres y toca “Marcar aquí”. Puedes escribir el tiempo a mano (ej. 1:23). Tiempo actual: <b id="now">0:00</b></p>
+        <div class="row">
+          <button type="button" class="btn" id="try">▶ Escuchar fragmento</button>
+          <label class="chk"><input type="checkbox" id="l" checked> Repetir en bucle</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>2. El mensaje</legend>
+        <label>Para<input id="to" placeholder="¿A quién se la dedicas?"></label>
+        <label>Mensaje<textarea id="m" rows="6" placeholder="Escribe lo que le quieres decir…"></textarea></label>
+        <label>De<input id="fr" placeholder="Tu nombre o apodo"></label>
+        <label>Foto (opcional)<input id="p" placeholder="fotos/mi-foto.jpg  o  https://…/foto.jpg" autocomplete="off"></label>
+        <p class="hint" style="margin-top:-6px">Pega el enlace directo (por ejemplo de postimages) o el nombre de una foto de tu repositorio, como <b>fotos/nosotros.jpg</b>.</p>
+        <label>Frase debajo de la foto (opcional)<input id="pc" maxlength="60" placeholder="Ej: nuestro primer viaje 🤍"></label>
+      </fieldset>
+      <fieldset>
+        <legend>3. Estilo</legend>
+        <div id="themes" class="themes"></div>
+      </fieldset>
+      <p class="err" id="err" hidden></p>
+      <button type="submit" class="btn big">Crear link para compartir</button>
+      <div id="out" hidden>
+        <label>Tu link<input id="link" readonly></label>
+        <div class="row">
+          <button type="button" class="btn" id="copy">Copiar link</button>
+          <a id="open" class="btn soft" target="_blank" rel="noopener">Ver como la verá</a>
+        </div>
+      </div>
+    </form>
+    <aside class="preview">
+      <p class="lbl">Vista previa</p>
+      <div id="pv"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="viewer" hidden>
+  <button type="button" id="env" class="env" aria-label="Abrir dedicatoria">
+    <span class="box"><span class="flap"></span><span class="seal">♥</span></span>
+    <span class="envto" id="envto">Tienes una dedicatoria</span>
+    <span class="tap">Toca para abrir</span>
+  </button>
+  <div id="vc"></div>
+  <p class="foot"><a href="crear.html">Crea tu propia dedicatoria</a></p>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const THEMES = [['rosa','Rosa','#e83e6c'],['lavanda','Lavanda','#6b4ce6'],['noche','Noche','#141a33'],['menta','Menta','#0f8a6a'],['sol','Sol','#d9481e']];
+const FIELDS = ['url','sp','t','a','s','e','to','m','fr','p','pc'];
+
+/* utilidades */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc = o => { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; b.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const dec = t => { const s = atob(t.replace(/-/g,'+').replace(/_/g,'/')); return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0)))); };
+const ytId = u => { u = (u || '').trim(); const m = u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(u) ? u : ''); };
+const toSec = t => { t = String(t || '').trim().replace(',', '.'); if (!t) return 0; const p = t.split(':').map(Number); if (p.some(isNaN)) return NaN; return p.reduce((a, x) => a * 60 + x, 0); };
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const okImg = u => /^https?:\/\//i.test(u || '') || (/^[\w\-./ ]+\.(jpe?g|png|webp|gif|avif)$/i.test(u || '') && !(u || '').includes('..'));
+const spUrl = u => {
+  u = (u || '').trim();
+  const m = u.match(/^spotify:(track|album|playlist):([A-Za-z0-9]+)$/);
+  if (m) return `https://open.spotify.com/${m[1]}/${m[2]}`;
+  return /^https:\/\/(open\.spotify\.com|spotify\.link)\//i.test(u) ? u : '';
+};
+const SP_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path d="M6.5 9.3c3.7-1.1 8-.8 11 .9M7 12.4c3.1-.9 6.6-.6 9.2.9M7.6 15.3c2.5-.7 5.2-.5 7.3.8" stroke="#1DB954" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg>';
+
+/* reproductor de YouTube */
+let player = null, curId = '', seg = null, apiP = null, onErrMsg = () => {};
+function api() {
+  if (apiP) return apiP;
+  apiP = new Promise(r => { window.onYouTubeIframeAPIReady = r; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s); });
+  return apiP;
+}
+function ensure(id) {
+  return api().then(() => new Promise(res => {
+    if (player) { if (id !== curId) { curId = id; player.cueVideoById(id); } res(player); return; }
+    curId = id;
+    player = new YT.Player('yt', {
+      videoId: id,
+      playerVars: Object.assign({ playsinline: 1, rel: 0, modestbranding: 1 },
+        location.protocol.startsWith('http') ? { origin: location.origin, widget_referrer: location.href } : {}),
+      events: {
+        onReady: () => res(player),
+        onStateChange: e => {
+          document.body.classList.toggle('playing', e.data === 1);
+          document.querySelectorAll('.pp').forEach(b => b.textContent = e.data === 1 ? '❚❚' : '▶');
+          if (e.data === 0 && seg && seg.l) player.seekTo(seg.s, true);
+        },
+        onError: e => onErrMsg(e.data)
+      }
+    });
+  }));
+}
+function playSeg(d) {
+  seg = { s: d.s || 0, e: d.e > (d.s || 0) ? d.e : Infinity, l: !!d.l };
+  player.loadVideoById({ videoId: d.v, startSeconds: seg.s });
+}
+function errText(code) {
+  if (code === 101 || code === 150) return 'Este video no deja reproducirse fuera de YouTube. Busca otra versión (por ejemplo “lyrics” o “audio”).';
+  if (code === 153) return 'YouTube no carga si abres el archivo directo desde tu computador. Pruébalo ya subido a GitHub Pages o con un servidor local.';
+  if (code === 100) return 'Ese video no existe o es privado.';
+  return 'No se pudo cargar el video (error ' + code + ').';
+}
+setInterval(() => {
+  if (!player || !player.getCurrentTime) return;
+  const t = player.getCurrentTime(), st = player.getPlayerState();
+  const now = $('#now'); if (now) now.textContent = fmt(t);
+  if (!seg) return;
+  const end = isFinite(seg.e) ? seg.e : (player.getDuration() || seg.s + 1);
+  const pct = Math.min(1, Math.max(0, (t - seg.s) / (end - seg.s)));
+  document.querySelectorAll('.bar i').forEach(b => b.style.width = (pct * 100) + '%');
+  if (st === 1 && isFinite(seg.e) && t >= seg.e - 0.1) {
+    if (seg.l) player.seekTo(seg.s, true); else { player.pauseVideo(); player.seekTo(seg.s, true); }
+  }
+}, 200);
+
+/* tarjeta */
+function card(d, holder) {
+  const cover = d.v ? `<img src="https://i.ytimg.com/vi/${esc(d.v)}/hqdefault.jpg" alt="">` : '';
+  return `<article class="card">
+    <div class="player"><div class="disc">${cover}</div>
+      <div class="meta"><b>${esc(d.t || 'Tu canción')}</b><span>${esc(d.a || '')}</span><div class="bar"><i></i></div></div>
+      <button type="button" class="pp" aria-label="Reproducir o pausar">▶</button></div>
+    ${holder ? '<div id="yt-holder" class="ythold ghost"><div id="yt"></div></div><p class="note" id="vnote" hidden></p>' : ''}
+    ${okImg(d.p) ? `<figure class="polaroid" tabindex="0" role="button" aria-label="Ver foto en grande"><img src="${esc(d.p)}" alt="" onerror="this.closest('figure').remove()"><figcaption>${esc(d.pc || '')}</figcaption></figure>` : ''}
+    ${d.to ? `<p class="to">Para ${esc(d.to)}</p>` : ''}
+    <p class="msg">${esc(d.m || (holder ? '' : 'Aquí va tu mensaje…'))}</p>
+    ${d.fr ? `<p class="fr">— ${esc(d.fr)}</p>` : ''}
+    ${spUrl(d.sp) ? `<a class="spbtn" href="${esc(spUrl(d.sp))}" target="_blank" rel="noopener">${SP_ICON}Escúchala completa en Spotify</a>` : ''}
+  </article>`;
+}
+
+/* ---------- vista de quien recibe ---------- */
+function viewer(d) {
+  $('#editor').remove();
+  $('#viewer').hidden = false;
+  document.body.dataset.t = d.th || 'rosa';
+  document.title = d.to ? 'Para ' + d.to : 'Una dedicatoria para ti';
+  if (d.to) $('#envto').textContent = 'Para ' + d.to;
+  $('#vc').innerHTML = card(d, true);
+  $('#vc').classList.add('develop');
+  const note = $('#vnote');
+  onErrMsg = c => { note.hidden = false; note.textContent = errText(c); };
+  if (d.v && location.protocol === 'file:') { note.hidden = false; note.textContent = errText(153); }
+  if (d.v) ensure(d.v);
+  const reveal = () => { $('#yt-holder').classList.remove('ghost'); note.hidden = false; note.textContent = 'Toca el video para escuchar la canción.'; };
+  $('#env').addEventListener('click', () => {
+    $('#env').classList.add('open');
+    $('#vc').classList.add('developed');
+    if (!d.v) return;
+    if (player && player.loadVideoById) playSeg(d); else ensure(d.v).then(() => playSeg(d));
+    setTimeout(() => { if (!player || !player.getPlayerState || player.getPlayerState() !== 1) reveal(); }, 3500);
+  }, { once: true });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.pp') || !player || !player.getPlayerState) return;
+    const st = player.getPlayerState();
+    if (st === 1) player.pauseVideo();
+    else if (!seg) playSeg(d);
+    else player.playVideo();
+  });
+}
+
+/* ---------- editor ---------- */
+function editor() {
+  const f = $('#f');
+  let th = 'rosa';
+  const read = () => ({
+    v: ytId($('#url').value), sp: $('#sp').value.trim(), t: $('#t').value.trim(), a: $('#a').value.trim(),
+    s: toSec($('#s').value), e: toSec($('#e').value), l: $('#l').checked ? 1 : 0,
+    to: $('#to').value.trim(), m: $('#m').value.trim(), fr: $('#fr').value.trim(), p: $('#p').value.trim(), pc: $('#pc').value.trim(), th
+  });
+  const drawThemes = () => {
+    $('#themes').innerHTML = THEMES.map(([k, n, c]) => `<button type="button" class="sw" data-th="${k}" aria-pressed="${k === th}"><i style="background:${c}"></i>${n}</button>`).join('');
+  };
+  const save = () => { try { const o = {}; FIELDS.forEach(k => o[k] = $('#' + k).value); o.l = $('#l').checked; o.th = th; localStorage.setItem('dedicatoria-borrador', JSON.stringify(o)); } catch (_) {} };
+  const render = () => { document.body.dataset.t = th; $('#pv').innerHTML = card(read(), false); save(); };
+  const showErr = t => { $('#err').hidden = !t; $('#err').textContent = t || ''; };
+  onErrMsg = c => { $('#vhint').textContent = errText(c); };
+
+  try { const o = JSON.parse(localStorage.getItem('dedicatoria-borrador') || 'null'); if (o) { FIELDS.forEach(k => { if (o[k] != null) $('#' + k).value = o[k]; }); $('#l').checked = o.l !== false; th = o.th || th; } } catch (_) {}
+  drawThemes(); render();
+
+  if (location.protocol === 'file:') { const w = document.createElement('p'); w.className = 'err'; w.textContent = 'Abriste el archivo directo desde tu computador: YouTube no deja reproducir así (error 153). Ábrelo con Live Server o súbelo a GitHub Pages.'; $('.vid').prepend(w); }
+  let lastId = '';
+  const loadVid = () => {
+    const id = ytId($('#url').value);
+    if (!id) { $('#vhint').textContent = $('#url').value.trim() ? 'Ese link no parece de YouTube.' : 'Pega un link para cargar el video.'; return; }
+    if (id === lastId) return;
+    lastId = id; $('#vhint').textContent = 'Busca la parte que quieres dedicar.';
+    ensure(id);
+  };
+  loadVid();
+
+  f.addEventListener('input', e => { if (e.target.id === 'url') loadVid(); render(); $('#out').hidden = true; });
+  $('#themes').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; th = b.dataset.th; drawThemes(); render(); $('#out').hidden = true; });
+  const mark = id => { if (!player || !player.getCurrentTime) { showErr('Primero pega el link y dale play al video.'); return; } $(id).value = fmt(player.getCurrentTime()); showErr(''); render(); };
+  $('#ms').addEventListener('click', () => mark('#s'));
+  $('#me').addEventListener('click', () => mark('#e'));
+
+  const tryIt = () => {
+    const d = read();
+    if (!d.v) { showErr('Pega primero un link de YouTube.'); return; }
+    if (isNaN(d.s) || isNaN(d.e)) { showErr('Escribe los tiempos como 1:23 o en segundos.'); return; }
+    showErr('');
+    ensure(d.v).then(() => playSeg(d));
+  };
+  $('#try').addEventListener('click', tryIt);
+  $('#pv').addEventListener('click', e => {
+    if (!e.target.closest('.pp')) return;
+    if (player && player.getPlayerState && player.getPlayerState() === 1) player.pauseVideo(); else tryIt();
+  });
+
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const d = read();
+    if (!d.v) return showErr('Falta el link de la canción en YouTube.');
+    if (isNaN(d.s) || isNaN(d.e)) return showErr('Revisa los tiempos: escríbelos como 1:23 o en segundos.');
+    if (d.e && d.e <= d.s) return showErr('El final tiene que ser después del inicio.');
+    if (!d.m) return showErr('Escribe un mensaje para la tarjeta.');
+    if (d.p && !okImg(d.p)) return showErr('La foto debe ser algo como fotos/mi-foto.jpg o un link que empiece por https://');
+    if (d.sp && !spUrl(d.sp)) return showErr('El link de Spotify no se ve bien. Cópialo desde Compartir → Copiar enlace de la canción.');
+    if (d.sp) d.sp = spUrl(d.sp);
+    showErr('');
+    const o = {}; Object.entries(d).forEach(([k, v]) => { if (v !== '' && v !== 0) o[k] = v; });
+    const url = location.origin + location.pathname.replace(/crear\.html$/, '') + '?c=' + enc(o);
+    $('#link').value = url; $('#open').href = url; $('#out').hidden = false;
+  });
+  $('#copy').addEventListener('click', async () => {
+    const b = $('#copy');
+    try { await navigator.clipboard.writeText($('#link').value); b.textContent = '¡Copiado!'; }
+    catch (_) { $('#link').select(); b.textContent = 'Selecciónalo y cópialo'; }
+    setTimeout(() => b.textContent = 'Copiar link', 2000);
+  });
+}
+
+/* foto en grande */
+const openLb = fig => {
+  const img = fig.querySelector('img'); if (!img) return;
+  const lb = document.createElement('div'); lb.className = 'lb'; lb.setAttribute('role', 'dialog');
+  const big = document.createElement('img'); big.src = img.src; big.alt = '';
+  lb.appendChild(big); document.body.appendChild(lb);
+  const close = () => { lb.remove(); document.removeEventListener('keydown', onKey); fig.focus(); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  lb.addEventListener('click', close); document.addEventListener('keydown', onKey);
+};
+document.addEventListener('click', e => { const f = e.target.closest('.polaroid'); if (f) openLb(f); });
+document.addEventListener('keydown', e => { const f = e.target.closest && e.target.closest('.polaroid'); if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLb(f); } });
+
+/* inicio */
+const DEFAULT_C = '';
+const c = new URLSearchParams(location.search).get('c') || DEFAULT_C;
+if (!new URLSearchParams(location.search).get('c') && DEFAULT_C) { const ft = document.querySelector('.foot'); if (ft) ft.remove(); }
+let data = null;
+if (c) { try { data = dec(c); } catch (_) {} }
+if (data) viewer(data); else editor();
+}
+</script>
+</body>
+</html>
